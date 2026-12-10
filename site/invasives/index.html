@@ -288,6 +288,107 @@
   var PLANT_BY_ID = {};
   PLANTS.forEach(function (p) { PLANT_BY_ID[p.id] = p; });
 
+  // Short, species-specific guidance. Work on public land requires permission;
+  // hazardous, aquatic, wetland, and large infestations belong to land managers.
+  var REMOVAL_GUIDANCE = {
+    knotweed: {
+      steps: [
+        "At a park or streambank, report the patch to the land manager. Established knotweed is difficult to remove.",
+        "A grown-up may dig out a single young plant only if the entire root system can be removed. Bag every piece; tiny stem or root fragments can regrow.",
+        "Do not mow, weed-whack, or move soil from a patch. Check treated spots for new shoots."
+      ], source: "https://nyis.info/species/japanese-knotweed/"
+    },
+    garlic_mustard: {
+      steps: [
+        "With permission, a grown-up can pull small patches in spring while the soil is soft, before seeds form. Remove the upper root as well as the stems.",
+        "Bag flowering or seed-bearing plants; don't leave them on the ground or compost them.",
+        "Check the area each year for several years, because seeds can keep sprouting."
+      ], source: "https://nyis.info/species/garlic-mustard/"
+    },
+    loosestrife: {
+      steps: [
+        "This plant often grows in wetlands. Tell the land manager before anyone enters or works in the area.",
+        "For a small patch, an adult may remove the whole root crown before seeds form, bagging flower or seed heads.",
+        "Recheck the site in later years. Don't mow or use herbicides in a wetland yourself."
+      ], source: "https://nyis.info/species/purple-loosestrife/"
+    },
+    phragmites: {
+      steps: [
+        "Don't pull or cut a stand. Phragmites has deep, spreading roots, and native and invasive reeds can be hard to tell apart.",
+        "Share the location with the land manager. They can confirm the species and plan site-specific control and restoration.",
+        "Wetland treatments require trained, authorized professionals."
+      ], source: "https://nyis.info/species/common-reed/"
+    },
+    barberry: {
+      steps: [
+        "Barberry has sharp thorns. With landowner permission, a grown-up can pull or dig out a small shrub, protecting hands and eyes and removing the roots.",
+        "Bag berry-bearing branches so seeds aren't spread. Avoid brushing through dense shrubs, which can shelter ticks.",
+        "Leave large shrubs and thickets to the land manager; check the area for seedlings later."
+      ], source: "https://nyis.info/species/japanese-barberry/"
+    },
+    multiflora_rose: {
+      steps: [
+        "The hooked thorns can cause injuries. Don't enter or pull a dense thicket.",
+        "With permission, a grown-up can dig out an isolated seedling, removing the roots and wearing sturdy protective clothing.",
+        "Report larger patches to the land manager. Cutting alone may not stop regrowth, so follow-up checks are needed."
+      ], source: "https://nyis.info/species/multiflora-rose/"
+    },
+    bittersweet: {
+      steps: [
+        "At a park, tell park staff first. Don't pull or cut plants, or use weed killer, without permission.",
+        "Adults can hand-pull young seedlings when the soil is moist, removing the roots. Check the area again for regrowth.",
+        "For established vines, cutting can be repeated to control regrowth. Do not pull cut vines out of trees; falling vines can damage branches or injure someone.",
+        "Bag any fruiting plant material and put it in the trash. Don't compost it or use it for decorations.",
+        "Large vines and herbicide treatments need a trained adult or land manager. Follow all product labels and site rules."
+      ], sources: [
+        ["New York Invasive Species Information", "https://nyis.info/species/oriental-bittersweet/"],
+        ["Penn State Extension", "https://extension.psu.edu/oriental-bittersweet"]
+      ]
+    },
+    tree_of_heaven: {
+      steps: [
+        "Don't cut or mow this tree to try to remove it. Cutting can trigger many new shoots from its roots.",
+        "Tell the land manager and ask them to confirm the identification. Larger trees and root systems need a planned treatment by a trained adult.",
+        "The manager should monitor the area for new shoots after treatment."
+      ], source: "https://www.nwcb.wa.gov/weeds/tree-of-heaven"
+    },
+    buckthorn: {
+      steps: [
+        "With permission, an adult can pull or dig out small seedlings, taking care not to damage nearby plants.",
+        "Cutting a larger shrub may lead to regrowth. Ask the land manager to choose a control method and plan follow-up checks.",
+        "Watch for new seedlings in the following years."
+      ], source: "https://nyis.info/species/common-buckthorn/"
+    },
+    honeysuckle: {
+      steps: [
+        "With permission, an adult can pull small seedlings and young plants, removing the roots.",
+        "Larger shrubs may regrow after cutting and need repeated control. Ask the land manager to make a plan.",
+        "Check the site again each year for new plants."
+      ], source: "https://nyis.info/species/honeysuckle-spp/"
+    },
+    swallowwort: {
+      steps: [
+        "This vine is difficult to remove because of its deep roots. Tell the land manager before attempting control.",
+        "On a small patch, an adult may dig out as much of the root crown as possible and bag plants or pods before seeds spread.",
+        "Don't mow after seed pods form; mowing can spread seeds. Recheck for regrowth."
+      ], source: "https://nyis.info/species/swallow-wort-pale-and-black/"
+    },
+    water_chestnut: {
+      steps: [
+        "Don't wade into the water or handle this plant barefoot. Its nuts have sharp spines.",
+        "Report it to the waterbody or land manager. Trained teams can remove small patches early in the season before seeds form.",
+        "Removal needs repeat visits for many years because seeds can remain in the sediment."
+      ], source: "https://dec.ny.gov/nature/animals-fish-plants/water-chestnut"
+    },
+    hogweed: {
+      steps: [
+        "Do not approach, touch, cut, mow, or dig this plant. Its sap can cause severe burns in sunlight.",
+        "Tell an adult. From a safe distance, note the location or take a photo without touching nearby plants.",
+        "Ask an adult to report it to NYSDEC at 845-256-3111 or ghogweed@dec.ny.gov. Control should be handled by professionals."
+      ], source: "https://dec.ny.gov/nature/animals-fish-plants/plants/harmful-plants/giant-hogweed"
+    }
+  };
+
   // ---- LLAMA parks (from the main site's map data) ------------------------
   var parks = [];
   if (typeof mydata !== "undefined") {
@@ -573,23 +674,24 @@
     var s = document.createElement("div"); s.className = "sci"; s.textContent = p.sci; d.appendChild(s);
     var w = document.createElement("p"); w.innerHTML = "<b>Where:</b> "; w.appendChild(document.createTextNode(p.where)); d.appendChild(w);
     var k = document.createElement("p"); k.innerHTML = "<b>How to spot it:</b> "; k.appendChild(document.createTextNode(p.spot)); d.appendChild(k);
-    if (p.id === "bittersweet") {
+    var removal = REMOVAL_GUIDANCE[p.id];
+    if (removal) {
       var tipsButton = document.createElement("button");
       tipsButton.type = "button"; tipsButton.className = "btn secondary";
-      tipsButton.textContent = "Tips for removing bittersweet";
+      tipsButton.textContent = "How to manage " + p.name;
       tipsButton.setAttribute("aria-expanded", "false");
       var tips = document.createElement("div"); tips.className = "removal-tips"; tips.hidden = true;
       var tipsList = document.createElement("ul");
-      [
-        "At a park, tell park staff first. Don't pull or cut plants, or use weed killer, without permission.",
-        "Adults can hand-pull young seedlings when the soil is moist, removing the roots. Check the area again for regrowth.",
-        "For established vines, cutting can be repeated to control regrowth. Do not pull cut vines out of trees; falling vines can damage branches or injure someone.",
-        "Bag any fruiting plant material and put it in the trash. Don't compost it or use it for decorations.",
-        "Large vines and herbicide treatments need a trained adult or land manager. Follow all product labels and site rules."
-      ].forEach(function (text) { var li = document.createElement("li"); li.textContent = text; tipsList.appendChild(li); });
+      removal.steps.forEach(function (text) { var li = document.createElement("li"); li.textContent = text; tipsList.appendChild(li); });
       tips.appendChild(tipsList);
       var sourceNote = document.createElement("p"); sourceNote.className = "muted";
-      sourceNote.innerHTML = 'Sources: <a href="https://extension.umd.edu/resource/invasives-your-woodland-oriental-bittersweet-updated-2025/" target="_blank" rel="noreferrer">University of Maryland Extension</a> and <a href="https://extension.psu.edu/oriental-bittersweet" target="_blank" rel="noreferrer">Penn State Extension</a>.';
+      var sourceLinks = removal.sources || [["New York Invasive Species Information", removal.source]];
+      sourceNote.appendChild(document.createTextNode("Source" + (sourceLinks.length > 1 ? "s" : "") + ": "));
+      sourceLinks.forEach(function (source, index) {
+        if (index) { sourceNote.appendChild(document.createTextNode(" and ")); }
+        var link = document.createElement("a"); link.href = source[1]; link.target = "_blank"; link.rel = "noreferrer"; link.textContent = source[0]; sourceNote.appendChild(link);
+      });
+      sourceNote.appendChild(document.createTextNode("."));
       tips.appendChild(sourceNote);
       tipsButton.onclick = function () {
         tips.hidden = !tips.hidden;
