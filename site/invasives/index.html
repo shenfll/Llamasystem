@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>LLAMA Invasive Plant Tracker (prototype)</title>
+<title>LorAX Invasive Plant Tracker (prototype)</title>
 <link rel="icon" href="../images/Untitled70.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -104,7 +104,7 @@
 <header>
   <span class="logo-window"><img src="images/captibytes-team-logo.jpg?v=2" alt="Capti Bytes team logo"></span>
   <div>
-    <h1>LLAMA Invasive Plant Tracker <span class="badge">Prototype</span></h1>
+    <h1>LorAX Invasive Plant Tracker <span class="badge">Prototype</span></h1>
     <p>Spot invasive plants in our parks, trails and preserves, and put them on the map.</p>
   </div>
 </header>
@@ -466,16 +466,25 @@
   // ---- Map ----------------------------------------------------------------
   var map = L.map("map", { zoomControl: true }).setView([42.861, -73.81], 11);
   if (parks.length) { map.fitBounds(parks.map(function (p) { return [p.lat, p.lng]; }), { padding: [20, 20] }); }
-  // Same Mapbox account and "outdoors" style as the main LLAMA map (public browser key from scripts/plot.js).
+  // Same Mapbox account as the main LLAMA map (public browser key from scripts/plot.js).
   var MAPBOX_TOKEN = "pk.eyJ1Ijoid2NmdGVhIiwiYSI6ImNrbWlicXUzYzBmcGUyb3M3NGJiemk2Y3YifQ.bEZHzGCOSoCanXcE-Kvy4w";
-  L.tileLayer("https://api.mapbox.com/styles/v1/mapbox/outdoors-v11/tiles/512/{z}/{x}/{y}@2x?access_token=" + MAPBOX_TOKEN, {
+  var mapAttribution = '&copy; <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noreferrer">Mapbox</a> ' +
+    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> ' +
+    '<a href="https://www.mapbox.com/map-feedback/" target="_blank" rel="noreferrer">Improve this map</a>';
+  var outdoorsLayer = L.tileLayer("https://api.mapbox.com/styles/v1/mapbox/outdoors-v11/tiles/512/{z}/{x}/{y}@2x?access_token=" + MAPBOX_TOKEN, {
     tileSize: 512,
     zoomOffset: -1,
     maxZoom: 19,
-    attribution: '&copy; <a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noreferrer">Mapbox</a> ' +
-      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> ' +
-      '<a href="https://www.mapbox.com/map-feedback/" target="_blank" rel="noreferrer">Improve this map</a>'
-  }).addTo(map);
+    attribution: mapAttribution
+  });
+  var satelliteLayer = L.tileLayer("https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/tiles/512/{z}/{x}/{y}@2x?access_token=" + MAPBOX_TOKEN, {
+    tileSize: 512,
+    zoomOffset: -1,
+    maxZoom: 19,
+    attribution: mapAttribution
+  });
+  outdoorsLayer.addTo(map);
+  L.control.layers({ "Outdoors": outdoorsLayer, "Satellite": satelliteLayer }, null, { collapsed: false }).addTo(map);
 
   var parkLayer = L.layerGroup().addTo(map);
   parks.forEach(function (p) {
