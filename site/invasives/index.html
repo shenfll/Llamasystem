@@ -30,6 +30,13 @@
   .logo-window img { display: block; width: 100%; height: 100%; object-fit: cover; max-width: none; border-radius: inherit; padding: 0; }
   header h1 { margin: 0; font-size: 20px; line-height: 1.2; }
   header p { margin: 0; font-size: 13px; opacity: .9; }
+  .team-info-button { margin-left: auto; flex: 0 0 auto; min-height: 48px; border: 1px solid rgba(255,255,255,.8); border-bottom: 4px solid #fff; border-radius: 9px 9px 0 0; padding: 0 14px; background: rgba(255,255,255,.14); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .team-info-button:focus-visible, .team-dialog button:focus-visible { outline: 3px solid #f6d879; outline-offset: 2px; }
+  .team-dialog { width: min(680px, calc(100vw - 32px)); border: 0; border-radius: 12px; padding: 24px; color: var(--fg); box-shadow: 0 12px 40px rgba(0,0,0,.25); }
+  .team-dialog::backdrop { background: rgba(20,35,25,.55); }
+  .team-dialog h2 { color: var(--green-dark); font-size: 24px; margin: 0 0 10px; }
+  .team-dialog p { margin: 0 0 18px; }
+  .team-dialog button { border: 0; border-radius: 8px; padding: 10px 14px; background: var(--green); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
   .badge { background: #ffe9a8; color: #5a4300; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; padding: 2px 8px; border-radius: 99px; vertical-align: middle; margin-left: 6px; }
   .app { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 380px; min-height: 0; }
   .app > *, header > div { min-width: 0; }
@@ -97,6 +104,8 @@
     .panel { overflow: visible; }
     .tabs button { font-size: 12.5px; padding: 10px 2px; }
     header h1 { font-size: 17px; }
+    .team-info-button { min-height: 42px; padding: 0 10px; font-size: 12px; }
+    .team-dialog { padding: 18px; }
   }
 </style>
 </head>
@@ -107,7 +116,13 @@
     <h1>LorAX Invasive Plant Tracker <span class="badge">Prototype</span></h1>
     <p>Spot invasive plants in our parks, trails and preserves, and put them on the map.</p>
   </div>
+  <button class="team-info-button" id="team-info-button" type="button" aria-haspopup="dialog" aria-controls="team-dialog">About Our Team</button>
 </header>
+<dialog class="team-dialog" id="team-dialog" aria-labelledby="team-dialog-title">
+  <h2 id="team-dialog-title">Meet the CaptiBytes</h2>
+  <p>We represent 10 students from Gowana and Koda Middle Schools, part of a Shenendehowa tribuilding club. Our members are in 5th through 8th grade.</p>
+  <button type="button" id="team-dialog-close">Back to Tracker</button>
+</dialog>
 
 <div class="app">
   <div class="map-wrap">
@@ -935,6 +950,9 @@
     n.textContent = "Older reports saved on this device could not be loaded.";
     document.getElementById("panel-sightings").prepend(n);
   }
+  var teamDialog = document.getElementById("team-dialog");
+  document.getElementById("team-info-button").addEventListener("click", function () { teamDialog.showModal(); });
+  document.getElementById("team-dialog-close").addEventListener("click", function () { teamDialog.close(); });
 })();
 </script>
 </body>
