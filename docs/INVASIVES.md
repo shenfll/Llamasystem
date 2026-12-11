@@ -10,6 +10,10 @@ The tracker accepts photo reports through `site/invasives/api/submit.php` and co
 4. The existing 10-minute cron job runs `tools/build_invasives.php`. It writes the approved, initials-only public list to `/invasives/sightings.json` and copies approved photos to `/invasives/photos/reports/`.
 5. The public tracker reads only that generated list. Pending and rejected reports are never copied to the website.
 
+## Editing approved sightings
+
+The password-protected review page lists approved sightings below the pending reports. An adult can correct a sighting's plant identification or remove it from the public map. Corrections update the private `approved.jsonl` record and the public list immediately. Removed sightings move to the private `removed.jsonl` archive, and the public photo is removed; the private photo is retained for recovery. Each change also creates a permission-restricted backup of `approved.jsonl`.
+
 ## Community mitigation tips
 
 1. A visitor chooses a species in the Plant guide, writes a tip (up to 800 characters), and may add an HTTP(S) source link. The form does not ask for a name, email, or location.

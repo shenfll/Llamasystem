@@ -104,6 +104,146 @@ function invasives_append_jsonl(string $name, array $row): void
     }
 }
 
+function invasives_mutate_approved_report(string $id, ?string $species): bool
+{
+    if (!preg_match('/^[a-f0-9]{32}$/', $id)) {
+        return false;
+    }
+    if ($species !== null && !in_array($species, INVASIVE_SPECIES, true)) {
+        throw new InvalidArgumentException('Choose a plant from the list.');
+    }
+
+    $dirs = invasives_dirs();
+    $path = $dirs['root'] . '/approved.jsonl';
+    if (!is_file($path)) {
+        return false;
+    }
+    $fh = fopen($path, 'c+');
+    if ($fh === false) {
+        throw new RuntimeException('Cannot update approved sightings.');
+    }
+
+    try {
+        if (!flock($fh, LOCK_EX)) {
+            throw new RuntimeException('Cannot lock approved sightings.');
+        }
+        rewind($fh);
+        $keep = [];
+        $target = null;
+        while (($line = fgets($fh)) !== false) {
+            $row = json_decode(trim($line), true);
+            if (is_array($row) && ($row['id'] ?? '') === $id) {
+                if ($target !== null) {
+                    throw new RuntimeException('That sighting appears more than once in the approved file.');
+                }
+                $target = $row;
+                if ($species === null) {
+                    continue;
+                }
+                $row['species'] = $species;
+                $line = json_encode($row, JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+                if (!is_string($line)) {
+                    throw new RuntimeException('Cannot encode the updated sighting.');
+                }
+            }
+            $keep[] = rtrim($line, "\r\n");
+        }
+        if ($target === null) {
+            return false;
+        }
+
+        $backup = $path . '.backup-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(3));
+        if (!copy($path, $backup)) {
+            throw new RuntimeException('Could not back up approved sightings.');
+        }
+        @chmod($backup, 0600);
+        if ($species === null) {
+            $target['removed_at'] = gmdate('Y-m-d\TH:i:s\Z');
+            invasives_append_jsonl('removed.jsonl', $target);
+        }
+
+        rewind($fh);
+        if (!ftruncate($fh, 0)) {
+            throw new RuntimeException('Cannot rewrite approved sightings.');
+        }
+        foreach ($keep as $line) {
+            if (fwrite($fh, $line . "\n") === false) {
+                throw new RuntimeException('Could not save approved sightings. The private backup is available.');
+            }
+        }
+        if (!fflush($fh)) {
+            throw new RuntimeException('Could not finish saving approved sightings. The private backup is available.');
+        }
+        @chmod($path, 0600);
+        return true;
+    } finally {
+        flock($fh, LOCK_UN);
+        fclose($fh);
+    }
+}
+
+function invasives_update_approved_species(string $id, string $species): bool
+{
+    return invasives_mutate_approved_report($id, $species);
+}
+
+function invasives_remove_approved_report(string $id): bool
+{
+    return invasives_mutate_approved_report($id, null);
+}
+
+function invasives_sync_public_sighting(string $id, ?string $species): bool
+{
+    if (!preg_match('/^[a-f0-9]{32}$/', $id)) {
+        return false;
+    }
+    $targetDir = dirname(__DIR__);
+    $path = $targetDir . '/sightings.json';
+    if (!is_file($path)) {
+        return false;
+    }
+    $public = json_decode((string)file_get_contents($path), true);
+    if (!is_array($public)) {
+        return false;
+    }
+
+    $found = false;
+    $updated = [];
+    foreach ($public as $row) {
+        if (is_array($row) && ($row['id'] ?? '') === $id) {
+            $found = true;
+            if ($species === null) {
+                continue;
+            }
+            $row['species'] = $species;
+        }
+        $updated[] = $row;
+    }
+    if ($species !== null && !$found) {
+        return false;
+    }
+
+    $json = json_encode($updated, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE) . "\n";
+    $tmp = tempnam($targetDir, '.sightings-admin-');
+    if ($tmp === false || file_put_contents($tmp, $json, LOCK_EX) !== strlen($json)) {
+        if (is_string($tmp) && is_file($tmp)) { @unlink($tmp); }
+        return false;
+    }
+    @chmod($tmp, 0644);
+    if (!rename($tmp, $path)) {
+        @unlink($tmp);
+        return false;
+    }
+    if ($species === null) {
+        $publicPhoto = $targetDir . '/photos/reports/' . $id . '.jpg';
+        if (is_file($publicPhoto) && !unlink($publicPhoto)) {
+            error_log('LLAMA invasive deletion: could not remove public photo ' . $id);
+            return false;
+        }
+    }
+    return true;
+}
+
 function invasives_find_pending(string $id): ?array
 {
     if (!preg_match('/^[a-f0-9]{32}$/', $id)) {
